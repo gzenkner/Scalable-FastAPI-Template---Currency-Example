@@ -29,7 +29,34 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title=settings.app_name, lifespan=lifespan)
+tags_metadata = [
+    {
+        "name": "rates",
+        "description": "Latest and historical currency conversion endpoints.",
+    },
+    {
+        "name": "currencies",
+        "description": "Currency catalogue and dataset metadata.",
+    },
+]
+
+app = FastAPI(
+    title=settings.app_name,
+    version="1.0.0",
+    summary="USD-baseline currency conversion API",
+    description=(
+        "This API provides latest and historical currency conversion results from a "
+        "USD-baseline dataset. All endpoints require an API token via the `x-api-token` header."
+    ),
+    contact={
+        "name": "Currency API Team",
+    },
+    license_info={
+        "name": "MIT",
+    },
+    openapi_tags=tags_metadata,
+    lifespan=lifespan,
+)
 
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(GZipMiddleware, minimum_size=1024)

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -5,6 +7,9 @@ from app.core.config import get_settings
 from app.db.models import Base
 
 settings = get_settings()
+
+if settings.is_sqlite:
+    Path(settings.sqlite_path).parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
     settings.db_url,

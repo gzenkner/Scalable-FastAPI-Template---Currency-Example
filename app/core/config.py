@@ -17,11 +17,12 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
 
     database_url: str | None = None
-    sqlite_path: str = "currency.db"
+    sqlite_path: str = "dev_data/currency.db"
 
     allowed_hosts: str = "*"
     cors_origins: str = ""
-    rate_limit_per_minute: int = 120
+    rate_limit_per_minute: int = 5
+    api_auth_token: str = "dev-token-change-me"
 
     seed_data_path: str = "tests/currencies.json"
     seed_on_startup: bool = True

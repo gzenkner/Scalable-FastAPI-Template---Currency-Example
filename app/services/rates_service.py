@@ -1,4 +1,6 @@
 from datetime import date, timedelta
+from decimal import Decimal
+import hashlib
 
 from sqlalchemy import Select, desc, func, select
 from sqlalchemy.orm import Session
@@ -72,6 +74,59 @@ class RatesService:
             "expected_daily_records": expected_daily_records,
             "missing_records": missing_records,
         }
+
+    @staticmethod
+    def _exchange_rate_sk(currency: str, for_date: date) -> str:
+        raw = f"{currency.upper()}|{for_date.isoformat()}"
+        return hashlib.md5(raw.encode("utf-8")).hexdigest()
+
+    def upsert_source_rate(
+        self,
+        target_currency: str,
+        for_date: date,
+        rate: float,
+        currency_name: str | None = None,
+    ) -> ExchangeRate:
+        target_currency = target_currency.upper()
+
+        existing = self.db.scalar(
+            select(ExchangeRate).where(
+                ExchangeRate.currency == target_currency,
+                ExchangeRate.date == for_date,
+            )
+        )
+        if existing:
+            existing.rate = Decimal(str(rate))
+            existing.currency_name = currency_name
+            self.db.commit()
+            self.db.refresh(existing)
+            return existing
+
+        created = ExchangeRate(
+            exchange_rate_sk=self._exchange_rate_sk(target_currency, for_date),
+            currency=target_currency,
+            date=for_date,
+            currency_name=currency_name,
+            rate=Decimal(str(rate)),
+        )
+        self.db.add(created)
+        self.db.commit()
+        self.db.refresh(created)
+        return created
+
+    def delete_source_rate(self, target_currency: str, for_date: date) -> bool:
+        target_currency = target_currency.upper()
+        existing = self.db.scalar(
+            select(ExchangeRate).where(
+                ExchangeRate.currency == target_currency,
+                ExchangeRate.date == for_date,
+            )
+        )
+        if not existing:
+            return False
+        self.db.delete(existing)
+        self.db.commit()
+        return True
 
     def _latest_usd_rate_for_currency_on_or_before(
         self, currency: str, target_date: date
