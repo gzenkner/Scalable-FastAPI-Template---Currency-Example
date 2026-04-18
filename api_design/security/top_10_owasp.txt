@@ -1,0 +1,58 @@
+OWASP Top 10:2025 - Summarized Risk Factors
+Source: https://owasp.org/Top10/2025/
+Retrieved: 2026-04-18
+
+1) A01:2025 - Broken Access Control
+- Summary: Authorization rules are missing, inconsistent, or bypassable, allowing users to access or modify resources outside their permissions.
+- Common patterns: IDOR, missing checks on POST/PUT/DELETE, force browsing, privilege escalation, token/cookie tampering, CORS abuse.
+- Mitigation focus: Deny-by-default, server-side centralized authorization, record-ownership checks, short-lived tokens, and authorization tests in CI.
+
+2) A02:2025 - Security Misconfiguration
+- Summary: Insecure defaults, overly permissive settings, exposed debug/error detail, and inconsistent hardening across environments.
+- Common patterns: Default credentials, unnecessary services/features, weak headers, cloud IAM/storage misconfig, outdated security settings.
+- Mitigation focus: Repeatable automated hardening baseline, minimal platform install, patch/config review, environment parity, and automated config verification.
+
+3) A03:2025 - Software Supply Chain Failures
+- Summary: Compromise or weakness in dependencies, build tools, registries, CI/CD, or developer tooling introduces vulnerable/malicious software.
+- Common patterns: Untracked transitive deps, delayed patching, untrusted package sources, insecure CI/CD controls, poor change governance.
+- Mitigation focus: SBOM + SCA, dependency/version inventory, trusted/signed sources, staged rollouts, hardened CI/CD, strict branch/release controls.
+
+4) A04:2025 - Cryptographic Failures
+- Summary: Sensitive data is not properly protected in transit/at rest, or uses weak crypto, poor key management, or unsafe randomness.
+- Common patterns: Weak/deprecated algorithms, key reuse/leakage, bad certificate validation, insecure protocols, weak password hashing.
+- Mitigation focus: TLS 1.2+ and HSTS, strong modern algorithms, proper key lifecycle/HSM, authenticated encryption, and adaptive salted password hashing.
+
+5) A05:2025 - Injection
+- Summary: Untrusted input reaches an interpreter (SQL/NoSQL/OS/LDAP/template/etc.) and is executed as commands or queries.
+- Common patterns: String concatenation in queries/commands, missing validation/sanitization, unsafe ORM query construction.
+- Mitigation focus: Parameterized queries/safe APIs, strict server-side validation, contextual escaping only as fallback, and SAST/DAST/IAST + fuzzing.
+
+6) A06:2025 - Insecure Design
+- Summary: Security controls are missing at architecture/design time; secure implementation alone cannot fully fix missing design controls.
+- Common patterns: Unmodeled abuse cases, flawed business logic, weak tenant isolation, missing failure-state design.
+- Mitigation focus: Threat modeling, secure design patterns, security requirements in user stories, secure SDLC, and misuse-case testing.
+
+7) A07:2025 - Authentication Failures
+- Summary: Authentication/session mechanisms can be bypassed, guessed, replayed, or abused to impersonate users.
+- Common patterns: Credential stuffing/brute force, weak/default/breached passwords, weak recovery flows, poor session invalidation, weak MFA.
+- Mitigation focus: MFA enforcement, breached-password checks, anti-automation controls, secure session management, and proper JWT claim validation.
+
+8) A08:2025 - Software or Data Integrity Failures
+- Summary: Systems trust software/data artifacts without integrity verification (code, updates, serialized objects, build artifacts).
+- Common patterns: Unsigned updates, untrusted repositories, tamperable serialized data, weak CI/CD integrity controls.
+- Mitigation focus: Signature/provenance checks, trusted repositories, strict change review, CI/CD segregation and access control, anti-tamper checks.
+
+9) A09:2025 - Security Logging and Alerting Failures
+- Summary: Security-relevant events are not logged, monitored, correlated, or alerted effectively, delaying detection and response.
+- Common patterns: Missing failed-login logs, tamperable logs, no suspicious activity monitoring, local-only logs, no tuned alert playbooks.
+- Mitigation focus: Complete auditable event logging, centralized tamper-resistant logs, SOC-ready alerting thresholds, and tested incident playbooks.
+
+10) A10:2025 - Mishandling of Exceptional Conditions
+- Summary: Applications fail to correctly handle abnormal states/errors, causing fail-open behavior, undefined states, crashes, or exploitable logic flaws.
+- Common patterns: Inconsistent exception handling, partial transaction recovery, missing rollbacks, poor resilience under resource/network faults.
+- Mitigation focus: Catch errors close to origin, fail closed, rollback/retry safely, global exception handling + observability, and rate/resource limits.
+
+Practical implementation notes
+- Treat A01/A07/A09 as operationally critical controls for early detection and blast-radius reduction.
+- Treat A03/A08 as software factory risks: secure your pipeline and artifact trust chain, not only runtime code.
+- Treat A06/A10 as engineering process risks: most fixes require design and lifecycle changes, not only patches.

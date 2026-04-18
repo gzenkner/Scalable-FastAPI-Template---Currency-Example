@@ -1,0 +1,7 @@
+1. deployed to gcp, cloud function
+2. ci/cd through github actions
+3. reads from a gcp managed postgres database
+4. runs through cloudflare
+5. include ratelimiting and other sensible security measures
+6. schema as per tests/currencies.json, load this by default, load this in sqlite for dev
+7. dev and prod environments with full testings
